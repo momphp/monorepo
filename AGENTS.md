@@ -65,7 +65,8 @@ Releases are done only when the maintainer asks.
 
 The split workflow can go green without publishing anything, so after every push or release:
 
-- **Look for errors.** Search the run log for `fatal:`. A failed push still shows a green run, for example when the `ACCESS_TOKEN` secret is missing or expired.
+- **Keep quotes out of commit subjects.** The split passes the subject of the newest commit through a shell, so an apostrophe or a quote in it ("an email's HTML") ends the split with `sh: syntax error: unterminated quoted string`, on a green run, and nothing reaches the split repos. If it happens, push another commit with a plain subject: the split copies each package whole, so that one carries everything.
+- **Look for errors.** Search the run log for `fatal:` and `syntax error`. A failed push still shows a green run, for example when the `ACCESS_TOKEN` secret is missing or expired.
 - **Make sure a run exists for the tag.** When `main` and the tag are pushed within seconds of each other, GitHub sometimes skips the tag run. Check with `gh run list --workflow split.yml`. If the run is missing, delete the remote tag and push it again (with the maintainer's approval). There is no manual trigger.
 - **Confirm the split repos changed.** Check that `momphp/<package>` has the new commit or tag: `gh api repos/momphp/<package>/tags`.
 
